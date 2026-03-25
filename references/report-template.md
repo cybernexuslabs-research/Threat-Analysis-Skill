@@ -104,13 +104,13 @@ Examples:
 
 **Threat Actors:** {comma-joined list or "_None identified_"}
 
-**MITRE ATT&CK Techniques:**
+**TTPs (Tactics, Techniques, and Procedures):**
 {If techniques present:}
-| ID | Technique | Tactic |
-|---|---|---|
-| [{id}](https://attack.mitre.org/techniques/{id}/) | {name} | {tactic} |
+| ID | Technique | Tactic | Procedure |
+|---|---|---|---|
+| [{id}](https://attack.mitre.org/techniques/{id}/) | {name} | {tactic} | {procedure or "N/A"} |
 
-{If empty: "_No techniques mapped._"}
+{If empty: "_N/A_"}
 
 **IOCs Extracted:**
 {If any IOC lists are non-empty:}
@@ -139,15 +139,17 @@ Examples:
 
 ---
 
-## MITRE ATT&CK Coverage
+## Consolidated TTPs
 
-{Deduplicated techniques across all articles}
+{Deduplicated techniques across all articles, sorted by tactic then technique ID.
+For each technique, collect all unique non-null procedures from every article that mapped it.
+If all procedures for a technique are null across all articles, the Procedure column is "N/A".}
 
-| ID | Technique | Tactic | Articles |
-|---|---|---|---|
-| [{id}](https://attack.mitre.org/techniques/{id}/) | {name} | {tactic} | {indices} |
+| ID | Technique | Tactic | Procedure | Articles |
+|---|---|---|---|---|
+| [{id}](https://attack.mitre.org/techniques/{id}/) | {name} | {tactic} | {procedure(s) or "N/A"} | {indices} |
 
-{If none: "_No ATT&CK techniques were mapped._"}
+{If none: "_No TTPs were mapped across this article set._"}
 
 ---
 
@@ -180,4 +182,4 @@ Examples:
 
 1. Article Analysis section: sort by severity (Critical → High → Medium → Low), then by published date descending
 2. Consolidated IOC table: sort by IOC type, then alphabetically by value
-3. MITRE ATT&CK coverage: sort by tactic, then by technique ID
+3. Consolidated TTPs: sort by tactic (alphabetically), then by technique ID

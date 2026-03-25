@@ -53,27 +53,20 @@ python scripts/trawl.py "<search_term>" \
 
 ### Step 2 — Fetch Full Article Content
 
-For each search result, attempt to fetch the full article body.
+For each search result, fetch full article content using the bundled fetch script via Bash.
+Run up to 5 fetches concurrently using background tasks.
 
-```python
-import requests
-from bs4 import BeautifulSoup
-
-def fetch_article(url, timeout=15):
-    try:
-        resp = requests.get(url, timeout=timeout, headers={"User-Agent": "Trawl/1.0"})
-        resp.raise_for_status()
-        soup = BeautifulSoup(resp.text, "html.parser")
-        # Remove boilerplate
-        for tag in soup(["nav", "footer", "script", "style", "aside", "header"]):
-            tag.decompose()
-        return soup.get_text(separator=" ", strip=True)[:8000]  # cap at 8K chars
-    except Exception:
-        return None  # silently skip failures
+```bash
+python scripts/fetch_article.py "<url>"
 ```
 
-- If fetch fails (paywall, timeout, 4xx/5xx): use the RSS `summary` field as fallback
+- Exit 0 + stdout = success, use the printed text as article content
+- Exit 1 / empty output = failure, fall back to the RSS `summary` field
+- The script tries `requests` with full browser headers first, then falls back to
+  headless Chrome (`/Applications/Google Chrome.app`) for Cloudflare-protected sites
 - Do NOT flag failed fetches in the report — skip silently
+- Do NOT use the WebFetch tool for article content — it routes through Anthropic's
+  servers and will be blocked by WAFs on sites like Dark Reading and SecurityWeek
 
 ---
 
@@ -96,7 +89,12 @@ for the full system prompt. The enrichment call must return structured JSON with
   },
   "threat_actors": [],
   "mitre_techniques": [
-    {"id": "T1486", "name": "Data Encrypted for Impact", "tactic": "Impact"}
+    {
+      "id": "T1486",
+      "name": "Data Encrypted for Impact",
+      "tactic": "Impact",
+      "procedure": "Actors deployed LockBit ransomware to encrypt files across network shares using AES-256, or null if not described"
+    }
   ]
 }
 ```
@@ -157,6 +155,7 @@ Example: `threat-report-ransomware-20250308-142233.md`
 | File | Purpose |
 |---|---|
 | `scripts/trawl.py` | RSS feed search engine |
+| `scripts/fetch_article.py` | Article fetcher: browser headers + headless Chrome fallback |
 | `scripts/config.json` | 26 curated cybersecurity feed URLs + settings |
 
 ## Python Dependencies
