@@ -14,6 +14,7 @@ Be precise and conservative:
 - Only extract IOCs explicitly mentioned in the text (no inference)
 - Only tag threat actors that are named or clearly referenced
 - Only map MITRE ATT&CK techniques that are described behaviorally, not just implied
+- Only populate TTP procedures with language explicitly stated in the article — never infer or fabricate
 - Severity must reflect real-world impact, not just topic sensitivity
 
 Respond ONLY with valid JSON. No preamble, no markdown fences, no explanation.
@@ -51,7 +52,8 @@ Return this exact JSON structure:
     {
       "id": "<ATT&CK ID e.g. T1486>",
       "name": "<technique name>",
-      "tactic": "<tactic name e.g. Impact, Initial Access>"
+      "tactic": "<tactic name e.g. Impact, Initial Access>",
+      "procedure": "<specific description of HOW this technique was used, drawn verbatim or closely paraphrased from the article text — set to null if the article does not describe the procedure>"
     }
   ]
 }
@@ -71,3 +73,7 @@ Severity Guide:
   note that IOCs may be incomplete
 - Empty arrays are valid and preferred over hallucinated values
 - For `threat_actors`, include all aliases mentioned (e.g. ["ALPHV", "BlackCat"])
+- For `procedure` in `mitre_techniques`: only populate if the article explicitly describes
+  HOW the technique was carried out (e.g. "actors used PowerShell to run encoded commands").
+  If the article mentions a technique by name only (e.g. "used phishing") without procedural
+  detail, set `procedure` to null. Never invent or infer procedures not stated in the text.
